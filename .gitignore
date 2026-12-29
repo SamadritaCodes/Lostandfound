@@ -1,0 +1,22 @@
+# Virtual environment
+venv/
+.venv/
+
+# Python cache & compiled files
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Secrets & environment variables
+.env
+config_local.py
+
+# User uploaded images & test outputs
+uploads/
+*.png
+!app/static/**/*.png
+
+# VS Code & OS files
+.vscode/
+.DS_Store
+Thumbs.db
