@@ -1,0 +1,41 @@
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<div class="mb-3">
+  <button type="button" id="locateBtn" class="btn btn-outline-primary btn-sm mb-2">
+    Use My Current Location
+  </button>
+  <div id="map" style="height: 300px; border-radius: 8px;"></div>
+  <input type="hidden" name="latitude" id="latInput" required>
+  <input type="hidden" name="longitude" id="lngInput" required>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  const defaultCoords = [22.5726, 88.3639]; // Default center
+  const map = L.map('map').setView(defaultCoords, 15);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap contributors'
+  }).addTo(map);
+
+  let marker = L.marker(defaultCoords, { draggable: true }).addTo(map);
+
+  function updateCoords(lat, lng) {
+    document.getElementById('latInput').value = lat.toFixed(6);
+    document.getElementById('lngInput').value = lng.toFixed(6);
+    marker.setLatLng([lat, lng]);
+    map.setView([lat, lng], 16);
+  }
+
+  map.on('click', (e) => updateCoords(e.latlng.lat, e.latlng.lng));
+  marker.on('dragend', () => {
+    const pos = marker.getLatLng();
+    updateCoords(pos.lat, pos.lng);
+  });
+
+  document.getElementById('locateBtn').addEventListener('click', () => {
+    if (!navigator.geolocation) return alert('Geolocation not supported');
+    navigator.geolocation.getCurrentPosition(
+      (pos) => updateCoords(pos.coords.latitude, pos.coords.longitude),
+      () => alert('Location permission denied. Please click the map to drop a pin.')
+    );
+  });
+</script>
