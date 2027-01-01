@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}My Dashboard | FindIt{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h3 class="mb-0">Hello, {{ current_user.name }}</h3>
+    <span class="text-muted small">Trust Score: <strong>{{ current_user.trust_score }} / 100</strong></span>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="/user/report/lost" class="btn btn-lost">Report Lost</a>
+    <a href="/user/report/found" class="btn btn-found">Report Found</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4"><div class="card card-body text-center"><h4>{{ my_reports_count or 0 }}</h4><span class="text-muted">My Reports</span><a href="/user/my-reports" class="small mt-1">View all</a></div></div>
+  <div class="col-md-4"><div class="card card-body text-center"><h4>{{ my_matches_count or 0 }}</h4><span class="text-muted">AI Matches</span><a href="/user/matches" class="small mt-1">View matches</a></div></div>
+  <div class="col-md-4"><div class="card card-body text-center"><h4>{{ my_claims_count or 0 }}</h4><span class="text-muted">Active Claims</span></div></div>
+</div>
+{% endblock %}
