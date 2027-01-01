@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Report Found Item | FindIt{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+{% endblock %}
+{% block content %}
+<h3 class="mb-3">Report a Found Item</h3>
+<form method="POST" enctype="multipart/form-data" class="card card-body border-0 shadow-sm">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="row g-3">
+    <div class="col-md-6">
+      <label class="form-label">Item Title</label>
+      <input type="text" name="title" class="form-control" required>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">Category</label>
+      <select name="category_id" class="form-select">
+        <option value="1">Wallet</option><option value="2">Phone</option>
+        <option value="3">Bag</option><option value="4">Keys</option>
+        <option value="5">ID Card</option><option value="6">Electronics</option>
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">Colour</label>
+      <input type="text" name="colour" class="form-control">
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Date Found</label>
+      <input type="date" name="event_date" class="form-control" required>
+    </div>
+    <div class="col-md-8">
+      <label class="form-label">Item Photo (max 5 MB)</label>
+      <input type="file" id="photoInput" name="photo" accept="image/*" class="form-control" required>
+      <img id="photoPreview" class="img-thumbnail mt-2 d-none" style="max-height: 120px;">
+    </div>
+    <div class="col-12">
+      <label class="form-label">Public Description (Do NOT reveal private identifying marks)</label>
+      <textarea name="description" rows="3" class="form-control" required></textarea>
+    </div>
+
+    <div class="col-12">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <label class="form-label mb-0 fw-semibold">Private Ownership Verification Q&amp;A (Hidden from Public)</label>
+        <button type="button" class="btn btn-sm btn-outline-primary" onclick="addQaRow('qaContainer')">+ Add Question</button>
+      </div>
+      <div id="qaContainer">
+        <div class="row g-2 mb-2 qa-row">
+          <div class="col-md-6"><input type="text" name="questions[]" class="form-control" placeholder="e.g. What card or sticker is inside?" required></div>
+          <div class="col-md-5"><input type="text" name="answers[]" class="form-control" placeholder="Correct answer" required></div>
+          <div class="col-md-1"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12">
+      <label class="form-label">Pin Where You Found It</label><br>
+      <button type="button" id="locateBtn" class="btn btn-outline-dark btn-sm mb-2">Use My Current Location</button>
+      <div id="foundMap" class="map-box" style="height: 280px;"></div>
+      <input type="hidden" name="latitude" id="latInput" required>
+      <input type="hidden" name="longitude" id="lngInput" required>
+    </div>
+  </div>
+  <button type="submit" class="btn btn-found btn-lg mt-4 align-self-start">Submit Found Report</button>
+</form>
+{% endblock %}
+{% block extra_js %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  initPinPicker("foundMap", "latInput", "lngInput", "locateBtn");
+  initImagePreview("photoInput", "photoPreview");
+</script>
+{% endblock %}
