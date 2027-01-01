@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block title %}FindIt | AI Lost &amp; Found{% endblock %}
+{% block main_class %}flex-grow-1{% endblock %}
+
+{% block hero %}
+<header class="hero">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-7">
+        <h1>Lost something? Let AI help you find it.</h1>
+        <p class="lead mt-3 mb-4">Report an item with a photo and a map pin. We compare it with every found report and tell you when there is a likely match.</p>
+
+        <form class="search-box" action="/items" method="get" role="search">
+          <div class="input-group input-group-lg">
+            <label for="q" class="visually-hidden">Search items</label>
+            <input id="q" name="q" type="search" class="form-control" placeholder="Search item, location or category">
+            <button class="btn btn-lost" type="submit"><i class="bi bi-search"></i> Search</button>
+          </div>
+        </form>
+
+        <div class="d-flex flex-wrap gap-3 mt-4">
+          <a href="/user/report/lost" class="btn btn-lost btn-lg">Report lost item</a>
+          <a href="/user/report/found" class="btn btn-found btn-lg">Report found item</a>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="match-card" aria-label="Example of an AI match">
+          <div class="match-row">
+            <span class="dot lost"></span>
+            <div><strong>You lost</strong><br><span class="text-secondary small">Black wallet, Central Library</span></div>
+          </div>
+          <div class="match-link"><i class="bi bi-arrow-down-up"></i> 92% match</div>
+          <div class="match-row">
+            <span class="dot found"></span>
+            <div><strong>Someone found</strong><br><span class="text-secondary small">Black wallet, Library desk</span></div>
+          </div>
+          <div class="progress mt-3" role="progressbar" aria-valuenow="92" aria-valuemin="0" aria-valuemax="100" style="height: 8px;">
+            <div class="progress-bar" style="width: 92%; background: var(--teal);"></div>
+          </div>
+          <p class="small text-secondary mt-2 mb-0">Based on photo, description, place and time.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <h2 class="text-center">How it works</h2>
+    <p class="sub text-center">Four steps from missing to returned.</p>
+    <div class="row g-4 justify-content-center align-items-start">
+      <div class="col-6 col-lg-2 step">
+        <div class="icon"><i class="bi bi-camera"></i></div>
+        <h3>1. Report</h3>
+        <p>Add a photo, details and a map pin.</p>
+      </div>
+      <div class="col-lg-1 d-none d-lg-flex step-arrow"><i class="bi bi-arrow-right"></i></div>
+      <div class="col-6 col-lg-2 step">
+        <div class="icon"><i class="bi bi-cpu"></i></div>
+        <h3>2. AI matches</h3>
+        <p>We compare photos, words and places.</p>
+      </div>
+      <div class="col-lg-1 d-none d-lg-flex step-arrow"><i class="bi bi-arrow-right"></i></div>
+      <div class="col-6 col-lg-2 step">
+        <div class="icon"><i class="bi bi-bell"></i></div>
+        <h3>3. Get notified</h3>
+        <p>Email and in-app alerts for likely matches.</p>
+      </div>
+      <div class="col-lg-1 d-none d-lg-flex step-arrow"><i class="bi bi-arrow-right"></i></div>
+      <div class="col-6 col-lg-2 step">
+        <div class="icon"><i class="bi bi-shield-check"></i></div>
+        <h3>4. Claim</h3>
+        <p>Answer private questions, then collect it with an OTP.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-4">
+      <div>
+        <h2 class="mb-1">Recently found items</h2>
+        <p class="sub mb-0">Is one of these yours?</p>
+      </div>
+      <a href="/items?type=found" class="btn btn-outline-dark">View all found items</a>
+    </div>
+
+    <div class="row g-4">
+      {% for item in recent_items %}
+      <div class="col-sm-6 col-lg-3">
+        <article class="item-card">
+          {% if item.image_path %}
+            <img src="{{ url_for('static', filename='../uploads/public/' ~ item.image_path) }}" class="thumb-img" alt="{{ item.title }}">
+          {% else %}
+            <div class="thumb"><i class="bi bi-box-seam"></i></div>
+          {% endif %}
+          <div class="body">
+            <span class="badge badge-found">Found</span>
+            <h3>{{ item.title }}</h3>
+            <div class="meta">
+              <i class="bi bi-calendar3"></i> {{ item.event_date.strftime('%d %b %Y') }}
+            </div>
+            <a href="/items/{{ item.id }}" class="btn btn-sm btn-teal mt-3">View details</a>
+          </div>
+        </article>
+      </div>
+      {% else %}
+      <div class="col-12 text-center text-muted">No recent found items published yet.</div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section stats">
+  <div class="container">
+    <div class="row text-center g-4">
+      <div class="col-4"><div class="stat-num">{{ stats.reported if stats else 0 }}</div><div class="stat-label">Items reported</div></div>
+      <div class="col-4"><div class="stat-num">{{ stats.returned if stats else 0 }}</div><div class="stat-label">Items returned</div></div>
+      <div class="col-4"><div class="stat-num">{{ stats.users if stats else 0 }}</div><div class="stat-label">Registered users</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <h2 class="text-center">Browse by category</h2>
+    <p class="sub text-center">Jump straight to the kind of item you lost.</p>
+    <div class="row g-3 justify-content-center">
+      <div class="col-6 col-md-4 col-lg-2"><a class="cat-tile" href="/items?category=Phone"><i class="bi bi-phone"></i>Phones</a></div>
+      <div class="col-6 col-md-4 col-lg-2"><a class="cat-tile" href="/items?category=Wallet"><i class="bi bi-wallet2"></i>Wallets</a></div>
+      <div class="col-6 col-md-4 col-lg-2"><a class="cat-tile" href="/items?category=Bag"><i class="bi bi-bag"></i>Bags</a></div>
+      <div class="col-6 col-md-4 col-lg-2"><a class="cat-tile" href="/items?category=Keys"><i class="bi bi-key"></i>Keys</a></div>
+      <div class="col-6 col-md-4 col-lg-2"><a class="cat-tile" href="/items?category=ID Card"><i class="bi bi-file-earmark-text"></i>ID Cards</a></div>
+    </div>
+  </div>
+</section>
+{% endblock %}
