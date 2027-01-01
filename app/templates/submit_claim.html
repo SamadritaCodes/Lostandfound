@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Submit Ownership Claim - {{ item.title }}{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm">
+  <div class="card-body p-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h4>Claim Ownership: {{ item.title }}</h4>
+      <span class="badge bg-warning text-dark">Attempts left: {{ attempts_left }} / 3</span>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <h6 class="text-primary mt-3">1. Answer Finder's Verification Questions</h6>
+      {% if qas %}
+        {% for qa in qas %}
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Q{{ loop.index }}: {{ qa.question }}</label>
+          <input type="text" name="answers[]" class="form-control" placeholder="Enter private identifying detail" required>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="mb-3">
+          <label class="form-label">Describe unique marks, serial number, or contents</label>
+          <input type="text" name="answers[]" class="form-control" required>
+        </div>
+      {% endif %}
+
+      <div class="row g-3 mt-2">
+        <div class="col-md-6">
+          <h6 class="text-primary">2. Upload Ownership Proof (Bill, Old Photo, ID)</h6>
+          <input type="file" name="proof_image" accept="image/*" class="form-control">
+          <small class="text-muted">Max 5 MB. EXIF timestamps help verify prior ownership.</small>
+        </div>
+
+        <div class="col-md-6">
+          <h6 class="text-primary">3. Pin Approximate Loss Location</h6>
+          <button type="button" id="useGpsBtn" class="btn btn-outline-secondary btn-sm mb-2">Use Current Location</button>
+          <div id="claimMap" style="height: 220px; border-radius: 6px;" class="border"></div>
+          <input type="hidden" name="loss_lat" id="lossLat">
+          <input type="hidden" name="loss_lng" id="lossLng">
+        </div>
+      </div>
+
+      <div class="mt-4 d-flex gap-2">
+        <button type="submit" class="btn btn-success">Submit Claim for AI & Admin Verification</button>
+        <a href="/items/{{ item.id }}" class="btn btn-outline-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  const map = L.map('claimMap').setView([{{ item.latitude or 22.5726 }}, {{ item.longitude or 88.3639 }}], 15);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+  let marker = null;
+
+  function setPin(lat, lng) {
+    document.getElementById('lossLat').value = lat.toFixed(6);
+    document.getElementById('lossLng').value = lng.toFixed(6);
+    if (marker) marker.setLatLng([lat, lng]);
+    else marker = L.marker([lat, lng]).addTo(map);
+  }
+
+  map.on('click', (e) => setPin(e.latlng.lat, e.latlng.lng));
+  document.getElementById('useGpsBtn').addEventListener('click', () => {
+    navigator.geolocation?.getCurrentPosition((pos) => {
+      setPin(pos.coords.latitude, pos.coords.longitude);
+      map.setView([pos.coords.latitude, pos.coords.longitude], 16);
+    });
+  });
+</script>
+{% endblock %}
