@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{{ item.title }} | FindIt{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-md-5">
+    <div class="card border-0 shadow-sm overflow-hidden">
+      {% if item.image_path %}
+        <img src="{{ url_for('static', filename='../uploads/public/' ~ item.image_path) }}" class="w-100" style="max-height: 360px; object-fit: cover;" alt="{{ item.title }}">
+      {% else %}
+        <div class="p-5 text-center bg-light text-muted"><i class="bi bi-image display-3"></i><p class="mt-2 mb-0">No image uploaded</p></div>
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-md-7">
+    <span class="badge {{ 'badge-found' if item.type == 'found' else 'badge-lost' }} mb-2">{{ item.type | title }}</span>
+    <span class="badge bg-secondary mb-2">{{ item.status }}</span>
+    <h2>{{ item.title }}</h2>
+    <p class="text-muted">{{ item.description }}</p>
+    <ul class="list-group list-group-flush mb-4">
+      <li class="list-group-item"><strong>Colour:</strong> {{ item.colour or 'Not specified' }}</li>
+      <li class="list-group-item"><strong>Brand:</strong> {{ item.brand or 'Not specified' }}</li>
+      <li class="list-group-item"><strong>Date:</strong> {{ item.event_date.strftime('%d %B %Y') }}</li>
+    </ul>
+    <div class="d-flex flex-wrap gap-2">
+      {% if item.type == 'found' and item.status in ['Published', 'Matched', 'At Security Office'] %}
+        <a href="/claim/{{ item.id }}" class="btn btn-found"><i class="bi bi-shield-check"></i> Claim This Item</a>
+      {% endif %}
+      <a href="/items/{{ item.id }}/timeline" class="btn btn-outline-dark"><i class="bi bi-geo-alt"></i> Custody Timeline</a>
+      <a href="/item/{{ item.id }}/move" class="btn btn-outline-primary"><i class="bi bi-arrow-left-right"></i> Update / Move Location</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
