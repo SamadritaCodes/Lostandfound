@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Flagged Items | FindIt Admin{% endblock %}
+{% block content %}
+<h3 class="mb-3">AI-Flagged Duplicate &amp; Suspicious Queue</h3>
+<div class="table-responsive">
+  <table class="table table-hover align-middle">
+    <thead><tr><th>ID</th><th>Title</th><th>Type</th><th>Flag Reason</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for it in flagged_items %}
+      <tr>
+        <td>#{{ it.id }}</td>
+        <td>{{ it.title }}</td>
+        <td>{{ it.type }}</td>
+        <td class="text-danger fw-semibold">{{ it.flag_reason }}</td>
+        <td>
+          <a href="/items/{{ it.id }}" class="btn btn-sm btn-outline-dark">Inspect</a>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" class="text-center text-muted py-4">No flagged items right now.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
