@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Browse Items | FindIt{% endblock %}
+{% block content %}
+<h3 class="mb-3">Browse Lost &amp; Found Items</h3>
+
+<form method="GET" action="/items" class="card card-body bg-light border-0 mb-4">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-4">
+      <label class="form-label small">Keyword</label>
+      <input type="text" name="q" value="{{ request.args.get('q', '') }}" class="form-control" placeholder="Wallet, phone, keys...">
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small">Type</label>
+      <select name="type" class="form-select">
+        <option value="">All</option>
+        <option value="lost" {% if request.args.get('type')=='lost' %}selected{% endif %}>Lost</option>
+        <option value="found" {% if request.args.get('type')=='found' %}selected{% endif %}>Found</option>
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small">Colour</label>
+      <input type="text" name="colour" value="{{ request.args.get('colour', '') }}" class="form-control" placeholder="Black">
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small">Since Date</label>
+      <input type="date" name="date" value="{{ request.args.get('date', '') }}" class="form-control">
+    </div>
+    <div class="col-md-2 d-grid">
+      <button type="submit" class="btn btn-teal">Filter</button>
+    </div>
+  </div>
+</form>
+
+<div class="row g-4">
+  {% for item in items %}
+  <div class="col-sm-6 col-lg-3">
+    <article class="item-card">
+      {% if item.image_path %}
+        <img src="{{ url_for('static', filename='../uploads/public/' ~ item.image_path) }}" class="thumb-img" alt="{{ item.title }}">
+      {% else %}
+        <div class="thumb"><i class="bi bi-image"></i></div>
+      {% endif %}
+      <div class="body">
+        <span class="badge {{ 'badge-found' if item.type == 'found' else 'badge-lost' }}">{{ item.type | title }}</span>
+        <h3>{{ item.title }}</h3>
+        <div class="meta">
+          <i class="bi bi-palette"></i> {{ item.colour or 'N/A' }}<br>
+          <i class="bi bi-calendar3"></i> {{ item.event_date.strftime('%d %b %Y') }}
+        </div>
+        <a href="/items/{{ item.id }}" class="btn btn-sm btn-teal mt-3 w-100">View Details</a>
+      </div>
+    </article>
+  </div>
+  {% else %}
+  <div class="col-12 text-center text-muted py-5">No items match your filters.</div>
+  {% endfor %}
+</div>
+{% endblock %}
