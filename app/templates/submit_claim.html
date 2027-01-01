@@ -40,7 +40,7 @@
         <div class="col-md-6">
           <h6 class="text-primary">3. Pin Approximate Loss Location</h6>
           <button type="button" id="useGpsBtn" class="btn btn-outline-secondary btn-sm mb-2">Use Current Location</button>
-          <div id="claimMap" style="height: 220px; border-radius: 6px;" class="border"></div>
+          <div id="claimMap" data-lat="{{ item.latitude or 22.5726 }}" data-lng="{{ item.longitude or 88.3639 }}" style="height: 220px; border-radius: 6px;" class="border"></div>
           <input type="hidden" name="loss_lat" id="lossLat">
           <input type="hidden" name="loss_lng" id="lossLng">
         </div>
@@ -58,7 +58,8 @@
 {% block extra_js %}
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-  const map = L.map('claimMap').setView([{{ item.latitude or 22.5726 }}, {{ item.longitude or 88.3639 }}], 15);
+  const mapBox = document.getElementById('claimMap');
+  const map = L.map(mapBox).setView([Number(mapBox.dataset.lat), Number(mapBox.dataset.lng)], 15);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
   let marker = null;
 
