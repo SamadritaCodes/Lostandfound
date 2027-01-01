@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Live Map | FindIt{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+{% endblock %}
+{% block content %}
+<h3 class="mb-2">Public Lost &amp; Found Map</h3>
+<p class="text-muted small mb-3">Exact pins are blurred (~200 m radius) for privacy until ownership is verified.</p>
+<div id="publicMap" class="map-box" style="height: 520px;"></div>
+{% endblock %}
+{% block extra_js %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  const map = L.map("publicMap").setView([22.5726, 88.3639], 14);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png").addTo(map);
+  const items = {{ map_items | tojson }};
+  items.forEach(it => {
+    if (!it.latitude || !it.longitude) return;
+    const color = it.type === "found" ? "#2a9d6b" : "#f59e0b";
+    L.circle([it.latitude, it.longitude], { radius: 200, color, fillOpacity: 0.25 })
+      .addTo(map)
+      .bindPopup(`<strong>${it.title}</strong><br>${it.type.toUpperCase()}<br><a href="/items/${it.id}">View item</a>`);
+  });
+</script>
+{% endblock %}
