@@ -63,6 +63,7 @@ def submit_claim(item_id):
 
     return render_template("submit_claim.html", item=item, qas=qas, attempts_left=3 - past_attempts)
 
+
 def build_handover_qr(claim_id: int, otp: str) -> str:
     payload = f"FINDIT-CLAIM:{claim_id}:OTP:{otp}"
     img = qrcode.make(payload)
