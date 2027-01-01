@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}AI Matches | FindIt{% endblock %}
+{% block content %}
+<h3 class="mb-3">AI-Suggested Matches</h3>
+<div class="row g-3">
+  {% for m in matches %}
+  <div class="col-md-6">
+    <div class="card card-body shadow-sm border-0">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="badge bg-info text-dark">Match Score: {{ m.score }}%</span>
+        <span class="small text-muted">Status: {{ m.status }}</span>
+      </div>
+      <div class="small text-muted mb-2">
+        Text: {{ m.text_score }}% &middot; Image: {{ m.image_score }}% &middot; GPS: {{ m.gps_score }}%
+      </div>
+      <div class="d-flex gap-2">
+        <a href="/items/{{ m.found_item_id }}" class="btn btn-sm btn-teal">View Found Item</a>
+        <a href="/claim/{{ m.found_item_id }}" class="btn btn-sm btn-found">Start Claim</a>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="col-12 text-muted text-center py-5">No AI matches found yet. Check back after new reports are approved.</div>
+  {% endfor %}
+</div>
+{% endblock %}
