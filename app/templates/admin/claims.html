@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Verify Claims | FindIt Admin{% endblock %}
+{% block content %}
+<h3 class="mb-3">Side-by-Side Claim Verification</h3>
+{% for cl in claims %}
+<div class="card border-0 shadow-sm mb-3" id="claim-card-{{ cl.id }}">
+  <div class="card-body">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <h6 class="mb-0">Claim #{{ cl.id }} &middot; Item #{{ cl.item_id }} &middot; Claimant #{{ cl.claimant_id }}</h6>
+      <span class="badge bg-info text-dark">AI Verification Score: {{ cl.verification_score }}%</span>
+    </div>
+    <p class="small text-muted mb-2"><strong>Submitted Answers:</strong> {{ cl.answers }}</p>
+    <p class="small text-muted mb-3"><strong>Status:</strong> {{ cl.status }} (Attempt {{ cl.attempt_no }}/3)</p>
+    <button class="btn btn-found btn-sm" onclick="approveClaim({{ cl.id }})">Approve &amp; Generate OTP</button>
+  </div>
+</div>
+{% else %}
+<div class="text-center text-muted py-5">No claims awaiting verification.</div>
+{% endfor %}
+{% endblock %}
+{% block extra_js %}
+<script>
+  async function approveClaim(id) {
+    const res = await fetch(`/admin/api/claims/${id}/approve`, {
+      method: "POST",
+      headers: { "X-CSRFToken": getCsrfToken() }
+    });
+    const data = await res.json();
+    if (res.ok) {
+      alert(`Claim Approved! Handover OTP: ${data.otp}`);
+      document.getElementById(`claim-card-${id}`).remove();
+    }
+  }
+</script>
+{% endblock %}
