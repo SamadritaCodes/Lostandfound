@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Handover QR & OTP | FindIt{% endblock %}
+{% block content %}
+<div class="row justify-content-center py-4">
+  <div class="col-md-6">
+    <div class="card border-0 shadow-sm text-center p-4">
+      <h3 class="mb-2">Approved for Handover</h3>
+      <p class="text-muted small">Show this QR code and 6-digit OTP to the Security Office / Finder within 1 hour to collect your item.</p>
+      {% if qr_b64 %}
+        <img src="data:image/png;base64,{{ qr_b64 }}" alt="Handover QR Code" class="mx-auto my-3 border p-2 rounded" style="width: 220px;">
+      {% endif %}
+      <div class="display-6 fw-bold text-primary mb-2">{{ otp_code }}</div>
+      <span class="badge bg-success align-self-center">Claim #{{ claim.id }} &middot; {{ claim.status }}</span>
+    </div>
+  </div>
+</div>
+{% endblock %}
